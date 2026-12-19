@@ -1678,7 +1678,7 @@ var _goSp=go;go=function(m){if(m==="SSIM")return spSim();if(m==="SLEE")return sp
 var _bindSp=bind;bind=function(){_bindSp();var f=app.querySelector('.mode[data-m="FP"]');if(f&&!app.querySelector('.mode[data-m="SSIM"]')){f.insertAdjacentHTML("afterend",M("SSIM","Simulacro de Speaking (14 min)","Las 4 partes seguidas, con cronómetro y grabación.")+M("SLEE","Speaking con textos","Escucha, lee en voz alta, mide tu lectura y responde.")+M("SPRG","Mi progreso en speaking","Tus autoevaluaciones guardadas en la nube."));_bindSp()}};
 })();
 
-// ===== Panel para Kevin (solo visible con su cuenta) =====
+// ===== Panel de administración (solo visible con la cuenta admin) =====
 (function(){
 var LB={A:"Nivel A",B:"Nivel B",C:"Nivel C",V:"Vocabulario",F:"Cambridge"},CR=["Gramática y vocabulario","Organización del discurso","Pronunciación","Comunicación"];
 function $(i){return document.getElementById(i)}
@@ -1696,12 +1696,12 @@ function card(r){var o=r.o,st=o.st||{},lv=st.lv||{},days=o.days||[],spk=o.spk||[
   h+="<p><b>Speaking:</b> "+spk.length+" sesiones · promedio "+av(spk.map(function(e){return av(e.s)})).toFixed(1)+"/5<br>"+CR.map(function(n,i){return n+": "+c[i].toFixed(1)}).join(" · ")+"<br><b>Criterio más débil:</b> "+CR[w]+"</p>"}
  else h+='<p class="mute">Speaking: todavía no guardó autoevaluaciones.</p>';
  return h+"</div>"}
-function panel(){stop();var hero='<div class="hero"><h1>Panel de Kevin</h1><p>Avance de las demás cuentas.</p></div>';
+function panel(){stop();var hero='<div class="hero"><h1>Panel de administración</h1><p>Avance de las demás cuentas.</p></div>';
  app.innerHTML=hero+'<div class="card"><p id="pm">Cargando...</p></div>';
  FB.all().then(function(L){L=L.filter(function(r){return r.id!==FB.uid()}).sort(function(a,b){return (b.ts||0)-(a.ts||0)});
   app.innerHTML=hero+(L.length?L.map(card).join(""):'<div class="card"><p>Todavía no hay otras cuentas.</p></div>')+'<div class="row"><button class="btn" id="pr">Actualizar</button><button class="btn alt" id="pb">Volver</button></div>';$("pr").onclick=panel;$("pb").onclick=menu
  }).catch(function(e){$("pm").textContent="No se pudo cargar ("+(e&&e.code||e)+"). Revisa las reglas de Firestore y que tu UID esté bien puesto."})}
-var _mAd=menu;menu=function(){_mAd();var ad=window.FB&&FB.isAdmin&&FB.isAdmin();app.insertAdjacentHTML("beforeend",ad?'<div class="row"><button class="btn alt" id="adm">Panel de Kevin</button></div>':'<p class="mute" style="margin-top:14px">Kevin puede ver tu avance para ayudarte a repasar.</p>');if(ad)$("adm").onclick=panel};
+var _mAd=menu;menu=function(){_mAd();var ad=window.FB&&FB.isAdmin&&FB.isAdmin();app.insertAdjacentHTML("beforeend",ad?'<div class="row"><button class="btn alt" id="adm">Panel de administración</button></div>':'<p class="mute" style="margin-top:14px">Tu actividad y tu progreso pueden ser vistos por el administrador para ayudarte a repasar.</p>');if(ad)$("adm").onclick=panel};
 })();
 </script>
 <script type="module">
@@ -1724,7 +1724,7 @@ let db;
 try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
 catch (e) { db = getFirestore(app); }
 
-const ADMIN_UID = "PON_AQUI_TU_UID";
+const ADMIN_UID = "Zidfg5UHwPT4vgEBSceaFL0RnsU2";
 let uid = null, timer = null, outP = Promise.resolve();
 const mail = u => u.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9._-]/g, "_") + "@englishapp.local";
 const clean = o => { if (!o) return null; o = JSON.parse(JSON.stringify(o)); delete o.salt; delete o.h; return o; };
