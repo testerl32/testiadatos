@@ -1758,6 +1758,45 @@ function panel(){stop();var hero='<div class="hero"><h1>Panel de administración
 var _mAd=menu;menu=function(){_mAd();var ad=window.FB&&FB.isAdmin&&FB.isAdmin();app.insertAdjacentHTML("beforeend",ad?'<div class="row"><button class="btn alt" id="adm">Panel de administración</button></div>':'<p class="mute" style="margin-top:14px">Tu actividad y tu progreso pueden ser vistos por el administrador para ayudarte a repasar.</p>');if(ad)$("adm").onclick=panel};
 })();
 </script>
+<script>
+// ===== Revisar con IA en los Writing (se agrega, no reemplaza nada) =====
+var AI_URL="https://writing-ia.uncke2-0xd.workers.dev";
+(function(){
+ if(/^PON_AQUI/.test(AI_URL))return;
+ var ae=function(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
+ function call(path,body){
+  if(!window.FB||!FB.token)return Promise.reject({msg:"Inicia sesión para usar la IA."});
+  return FB.token().then(function(t){return fetch(AI_URL+path,{method:body?"POST":"GET",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:body?JSON.stringify(body):undefined})}).then(function(r){return r.json().then(function(d){if(!r.ok)throw d;return d})},function(e){throw e&&e.msg?e:{msg:"Inicia sesión para usar la IA."}});
+ }
+ function deco(ta){
+  ta.setAttribute("data-ai","1");
+  var box=document.createElement("div");box.className="card";
+  box.innerHTML='<p><b>✨ Revisar con IA</b><br><span class="mute" data-r="lf">Revisión por criterios de Cambridge y minichat para preguntar.</span></p><div class="row"><button class="btn" data-r="go">Revisar con IA</button></div><div data-r="out"></div><div data-r="chat" hidden><p><b>Pregunta sobre tu texto</b></p><textarea data-r="q" rows="2" maxlength="300" style="width:100%" placeholder="Ej: ¿por qué aquí va has been y no was?"></textarea><div class="row"><button class="btn alt" data-r="ask">Preguntar</button></div><div data-r="log"></div></div>';
+  var host=ta.closest(".card")||ta.parentNode;host.insertAdjacentElement("afterend",box);
+  var q=function(n){return box.querySelector('[data-r="'+n+'"]')},review="";
+  function lf(d){if(d&&d.left)q("lf").textContent="Te quedan "+d.left.c+" correcciones y "+d.left.q+" preguntas hoy."}
+  call("/status").then(lf,function(){});
+  q("go").onclick=function(){
+   var b=this,txt=ta.value.trim();
+   if(txt.split(/\s+/).length<50){q("out").innerHTML='<p>Escribe un poco más antes de revisar.</p>';return}
+   b.disabled=true;q("out").innerHTML='<p class="mute">Revisando…</p>';
+   call("/correct",{text:txt}).then(function(d){
+    lf(d);var C=[["content","Contenido"],["communication","Comunicación"],["organisation","Organización"],["language","Lenguaje"]];
+    review=(d.summary||"")+"\n"+(d.errors||[]).map(function(e){return e.wrong+" -> "+e.fix+" ("+e.why+")"}).join("\n");
+    q("out").innerHTML='<div class="res">'+C.map(function(c){return'<div>'+c[1]+'<br><b>'+d.scores[c[0]]+'/5</b></div>'}).join("")+'</div><p>'+ae(d.summary)+'</p>'+(d.errors||[]).map(function(e){return'<p><b>'+ae(e.wrong)+'</b> → '+ae(e.fix)+'<br><span class="mute">'+ae(e.why)+'</span></p>'}).join("");
+    q("chat").hidden=false;
+   }).catch(function(e){lf(e);q("out").innerHTML='<p>'+ae(e&&e.msg||"No se pudo conectar. Inténtalo de nuevo.")+'</p>'}).then(function(){b.disabled=false});
+  };
+  q("ask").onclick=function(){
+   var b=this,m=q("q").value.trim();if(!m)return;b.disabled=true;
+   var log=q("log"),id="a"+Date.now();log.insertAdjacentHTML("beforeend",'<p><b>Tú:</b> '+ae(m)+'</p><p id="'+id+'" class="mute">Pensando…</p>');q("q").value="";
+   call("/chat",{message:m,text:ta.value,review:review}).then(function(d){lf(d);document.getElementById(id).outerHTML='<p>'+ae(d.reply).replace(/\n/g,"<br>")+'</p>'}).catch(function(e){lf(e);document.getElementById(id).outerHTML='<p>'+ae(e&&e.msg||"No se pudo conectar.")+'</p>'}).then(function(){b.disabled=false});
+  };
+ }
+ function scan(){app.querySelectorAll("textarea#wt,textarea.mw").forEach(function(t){if(!t.hasAttribute("data-ai"))deco(t)})}
+ new MutationObserver(scan).observe(app,{childList:true});scan();
+})();
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -1825,7 +1864,7 @@ async function all() {
   return s.docs.map(d => { let o = null; try { o = JSON.parse(d.data().data); } catch (e) {} return o ? { id: d.id, ts: d.data().ts || 0, o } : null; }).filter(Boolean);
 }
 const isAdmin = () => !!uid && uid === ADMIN_UID;
-window.FB = { signUp, signIn, pull, push, queue, out, all, isAdmin, uid: () => uid };
+window.FB = { signUp, signIn, pull, push, queue, out, all, isAdmin, uid: () => uid, token: () => auth.currentUser ? auth.currentUser.getIdToken() : Promise.reject(new Error("auth")) };
 
 ["pagehide", "visibilitychange"].forEach(ev => addEventListener(ev, () => {
   if ((ev === "pagehide" || document.visibilityState === "hidden") && timer) push().catch(() => {});
