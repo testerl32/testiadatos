@@ -1676,6 +1676,42 @@ function spProg(){stop();sStop();var A=user.spk||[],L=A.slice(-12),avg=function(
  app.innerHTML=h+'<div class="row"><button class="btn" id="g1">Simulacro de 14 min</button><button class="btn alt" id="g2">Speaking con textos</button><button class="btn alt" id="g3">Volver</button></div>';$("g1").onclick=spSim;$("g2").onclick=function(){spRead()};$("g3").onclick=function(){go("practicar")}}
 var _goSp=go;go=function(m){if(m==="SSIM")return spSim();if(m==="SLEE")return spRead();if(m==="SPRG")return spProg();return _goSp(m)};
 var _bindSp=bind;bind=function(){_bindSp();var f=app.querySelector('.mode[data-m="FP"]');if(f&&!app.querySelector('.mode[data-m="SSIM"]')){f.insertAdjacentHTML("afterend",M("SSIM","Simulacro de Speaking (14 min)","Las 4 partes seguidas, con cronómetro y grabación.")+M("SLEE","Speaking con textos","Escucha, lee en voz alta, mide tu lectura y responde.")+M("SPRG","Mi progreso en speaking","Tus autoevaluaciones guardadas en la nube."));_bindSp()}};
+var FIN=[["A new hobby","Last year I started learning to paint. At first my pictures were terrible, but I kept practising every evening. Now I can paint simple landscapes, and I feel much more relaxed after work.",["What hobby would you like to try, and why?","Do you prefer relaxing alone or with other people? Why?"]],["Travelling by train","Many people think that travelling by train is slower than flying, but it can be more comfortable. You can walk around, enjoy the view and arrive in the centre of the city instead of at an airport far away.",["Do you prefer travelling by train, bus or plane? Explain why.","Describe a journey that you remember well."]],["Learning English","Learning a language takes time and patience. Some students are afraid of making mistakes, but mistakes are a natural part of learning. The best way to improve is to speak as often as possible, even for a few minutes a day.",["Why is English important for you?","What do you find most difficult about speaking English?"]]];
+var FST=[],FR=[],FA=[],fsr=null;
+FIN.forEach(function(x){FST.push({k:"r",x:x});x[2].forEach(function(q){FST.push({k:"a",x:x,q:q})})});
+function fStop(){try{if(fsr)fsr.stop()}catch(e){}fsr=null}
+function spFin(n){
+ stop();sStop();fStop();mode="sfin";
+ if(n==null){n=0;FR=[];FA=[]}
+ if(n>=FST.length)return fDone();
+ var s=FST[n],x=s.x,rd=s.k==="r",W=rd?x[1].split(" "):[],tx="",cf=[];
+ app.innerHTML='<div class="hero"><div class="chips"><span class="chip f">Paso '+(n+1)+' / '+FST.length+'</span></div><h1>'+esc(x[0])+'</h1><p>'+(rd?"Lee el texto en voz alta, con calma y claro.":"Responde hablando en inglés, con 2 o 3 frases y una razón.")+'</p></div><div class="card">'+(rd?'<p style="font-size:18px;line-height:1.7">'+W.map(function(w,k){return '<span id="fw'+k+'">'+esc(w)+'</span>'}).join(" ")+'</p>':'<p style="font-size:18px"><b>'+esc(s.q)+'</b></p>')+'<div class="row"><button class="btn alt" id="fl">🔊 '+(rd?"Escuchar modelo":"Escuchar la pregunta")+'</button></div></div><div class="card"><div class="row"><button class="btn" id="fg">🎤 Empezar a hablar</button></div><p id="fm" class="mute">Pulsa, habla y vuelve a pulsar para terminar. Usa Chrome.</p><p id="ft"></p></div><div class="row"><button class="btn alt" id="fn" hidden>Siguiente</button><button class="btn alt" id="fx">Salir</button></div>';
+ $("fl").onclick=function(){say(rd?x[1]:s.q,0.85)};
+ $("fx").onclick=function(){fStop();sStop();go("practicar")};
+ $("fn").onclick=function(){spFin(n+1)};
+ function verdict(){
+  var t=tx.trim(),w=t?t.split(/\s+/).length:0,m,p;
+  if(!w){$("fm").textContent="No se oyó nada. Acércate al micrófono y habla más fuerte.";return}
+  if(rd){var H={},ok=0,nm=function(z){return z.toLowerCase().replace(/[^a-z']/g,"")};t.split(/\s+/).forEach(function(z){z=nm(z);if(z)H[z]=(H[z]||0)+1});W.forEach(function(z,k){var q=nm(z),g=q&&H[q]>0;if(g){H[q]--;ok++}$("fw"+k).style.color=g?"var(--ok)":"var(--bad)"});p=Math.round(100*ok/W.length);FR[n]=p;m=(p>=85?"Se te entiende muy bien.":p>=65?"Se te entiende en general. Repite las palabras en rojo, despacio.":"Cuesta entenderte. Lee más despacio y separa las sílabas.")+" ("+p+"% de las palabras reconocidas)"}
+  else{p=Math.round(100*cf.reduce(function(a,b){return a+b},0)/(cf.length||1));if(w<10){FA[n]=Math.min(p,50);m="Respuesta muy corta. Di 2 o 3 frases y da una razón."}else{FA[n]=p;m=p>=85?"Se te entiende muy bien.":p>=70?"Se te entiende, pero cuida la pronunciación.":"Cuesta entenderte. Habla más despacio y claro."}$("ft").innerHTML='<b>Lo que entendió la página:</b> '+esc(t)}
+  $("fm").textContent=m;$("fn").hidden=false;$("fn").textContent=n+1>=FST.length?"Ver resultado":"Siguiente"}
+ $("fg").onclick=function(){
+  if(fsr){fStop();return}
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$("fm").textContent="Tu navegador no entiende voz. Prueba con Chrome.";return}
+  try{speechSynthesis.cancel()}catch(e){}
+  tx="";cf=[];var r=new SR();fsr=r;r.lang="en-GB";r.continuous=true;r.interimResults=false;
+  r.onresult=function(e){for(var k=e.resultIndex;k<e.results.length;k++){tx+=" "+e.results[k][0].transcript;cf.push(e.results[k][0].confidence)}};
+  r.onerror=function(e){if(e&&e.error==="not-allowed"&&$("fm"))$("fm").textContent="Sin permiso de micrófono. Actívalo en el navegador."};
+  r.onend=function(){if(fsr===r)fsr=null;if(!$("fg"))return;$("fg").textContent="🎤 Intentar otra vez";verdict()};
+  r.start();this.textContent="⏹ Terminar";$("fm").textContent="Te escucho..."}}
+function fDone(){
+ var f=function(a){var v=a.filter(function(z){return z!=null});return v.length?Math.round(v.reduce(function(p,q){return p+q},0)/v.length):0},r=f(FR),a=f(FA);
+ user.sfp=user.sfp||[];user.sfp.push({t:Date.now(),r:r,a:a});save();if(window.FB&&FB.queue)FB.queue();
+ app.innerHTML='<div class="hero"><h1>Speaking final: resultado</h1><p>Mide si el navegador te entiende. No corrige gramática ni vocabulario.</p></div><div class="card"><div class="res"><div>Lectura<br><b>'+r+'%</b></div><div>Respuestas<br><b>'+a+'%</b></div></div><p>'+(Math.min(r,a)>=80?"Se te entiende bien. Sigue practicando respuestas más largas.":"Repite los textos más despacio y separa bien las palabras.")+'</p></div><div class="row"><button class="btn" id="fr">Repetir</button><button class="btn alt" id="fb">Volver</button></div>';
+ $("fr").onclick=function(){spFin()};$("fb").onclick=function(){go("practicar")}}
+var _goF=go;go=function(m){if(m==="SFIN")return spFin();return _goF(m)};
+var _bindF=bind;bind=function(){_bindF();var f=app.querySelector('.mode[data-m="SLEE"]');if(f&&!app.querySelector('.mode[data-m="SFIN"]')){f.insertAdjacentHTML("afterend",M("SFIN","Speaking final práctica","Lee textos, responde preguntas hablando y la página comprueba si se te entiende."));_bindF()}};
 })();
 
 // ===== Panel de administración (solo visible con la cuenta admin) =====
