@@ -410,7 +410,7 @@ function go(m){
  else if(m==="sim")start("sim",sample(G("A"),10).concat(sample(G("B"),18),sample(G("C"),22),sample(G("V"),10)),1500);
  else if(m[0]==="x")start("exam",sample(G(m[1]),15),600);
  else if(m==="miss"){if(user.missed.length)start("miss",user.missed.slice())}
- else if(m==="WR")writing();else if(m==="final")start("final",finalSet(),7200);else if(m==="PLAN")ref("Plan de estudio de 4 semanas","Un plan sencillo para estudiar sin agobiarte.",PLAN);else if(m[0]==="F")fgo(m);else if(m==="guia")guia();else if(m==="voz")voz();else if(m==="cards")cards();
+ else if(m==="WR")writing();else if(m==="final")start("final",finalSet(),7200);else if(m==="PLAN")ref("Plan de estudio de 4 semanas","Un plan sencillo para estudiar sin agobiarte.",PLAN);else if(m[0]==="F"||/^X[CFMEDU]$/.test(m))fgo(m);else if(m==="guia")guia();else if(m==="voz")voz();else if(m==="cards")cards();
  else if(m==="irr")ref("Verbos irregulares","Aprende las tres formas: base, pasado y participio.",IRR);
  else if(m==="phv")ref("Phrasal verbs","Verbos con partícula que cambian de significado.",PHV);
  else if(m==="prep")ref("Preposiciones frecuentes","Palabras que siempre van con la misma preposición.",PREP);
