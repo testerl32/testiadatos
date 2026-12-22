@@ -1825,7 +1825,7 @@ var AI_URL="https://writing-ia.uncke2-0xd.workers.dev";
  "#tut .ts{padding:0 14px 10px;font-size:.78rem;color:var(--mute)}"+
  "#tutb{position:fixed;z-index:50;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));background:var(--acc);color:var(--acc-ink);border:0;border-radius:999px;padding:12px 18px;font-weight:800;font-size:.95rem;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer}"+
  "@media (min-width:900px){#tut{top:0;right:0;bottom:0;width:340px;border-width:0 0 0 1px;padding-top:env(safe-area-inset-top,0px)}html.tut-d body{padding-right:340px}}"+
- "@media (max-width:899px){#tut{left:0;right:0;bottom:0;height:68vh;border-width:1px 0 0;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}}";
+ "@media (max-width:899px){#tut{left:0;right:0;bottom:0;height:60vh;border-width:1px 0 0;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}}";
  document.head.appendChild(css);
  var box=document.createElement("aside");box.id="tut";box.hidden=true;
  box.innerHTML='<div class="th"><span>💬 Pregúntale a la IA</span><button type="button" id="tutx" aria-label="Cerrar">✕</button></div>'+
@@ -1853,7 +1853,7 @@ var AI_URL="https://writing-ia.uncke2-0xd.workers.dev";
  function render(){
   var hide=hiddenNow();
   if(hide){box.hidden=true;btn.hidden=true;document.documentElement.classList.remove("tut-d");return}
-  box.hidden=!open;btn.hidden=open;
+  box.hidden=!open;btn.hidden=open;var nv=document.querySelector(".tabs");btn.style.bottom=(nv&&!DESK.matches&&nv.offsetHeight>0)?(nv.offsetHeight+12)+"px":"";
   document.documentElement.classList.toggle("tut-d",open&&DESK.matches);
  }
  function setOpen(v){
