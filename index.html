@@ -1978,5 +1978,52 @@ onAuthStateChanged(auth, async cu => {
   } catch (e) { console.warn("Firebase:", e && e.code || e); }
 });
 </script>
+<style>
+#pingu{position:fixed;left:0;bottom:8px;width:86px;z-index:40;cursor:pointer;background:none;border:0;padding:0}
+#pingu[hidden],#pglobo[hidden]{display:none}
+#pingu svg{display:block;width:100%;overflow:visible}
+#pingu.anda svg{animation:pgW .5s ease-in-out infinite alternate}
+#pingu.anda .p1{animation:pgP .5s infinite alternate}
+#pingu.anda .p2{animation:pgP .5s -.5s infinite alternate}
+#pingu.habla .pico{animation:pgH .24s infinite alternate;transform-origin:50px 46px}
+#pglobo{position:fixed;bottom:118px;width:210px;box-sizing:border-box;z-index:41;background:#fff;color:#1d1145;border:2px solid #c62839;border-radius:16px;padding:10px 12px;font-weight:700;font-size:14px;text-align:center;pointer-events:none}
+body.conpingu{padding-bottom:130px}
+@keyframes pgW{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@keyframes pgP{to{transform:translateY(-5px)}}
+@keyframes pgH{to{transform:scaleY(1.9)}}
+@media(prefers-reduced-motion:reduce){#pingu *,#pingu svg{animation:none!important}}
+</style>
+<button type="button" id="pingu" aria-label="Pingüino motivador: toca para otra frase" hidden>
+<svg viewBox="0 0 100 112" aria-hidden="true">
+<ellipse class="p1" cx="36" cy="106" rx="13" ry="6" fill="#f59e0b"/><ellipse class="p2" cx="64" cy="106" rx="13" ry="6" fill="#f59e0b"/>
+<ellipse cx="50" cy="66" rx="34" ry="41" fill="#24314f"/><ellipse cx="50" cy="75" rx="23" ry="29" fill="#fff"/>
+<ellipse cx="41" cy="40" rx="11" ry="12" fill="#fff"/><ellipse cx="59" cy="40" rx="11" ry="12" fill="#fff"/>
+<circle cx="43" cy="40" r="4" fill="#111"/><circle cx="57" cy="40" r="4" fill="#111"/>
+<path class="pico" d="M42 48 Q50 44 58 48 L50 56 Z" fill="#f59e0b"/>
+<path d="M22 58 Q50 70 78 58 L77 67 Q50 79 23 67 Z" fill="#c62839"/><path d="M66 68 L78 88 L67 91 L59 71 Z" fill="#c62839"/>
+<path d="M24 28 Q38 -6 68 8 Q84 14 86 34 L76 28 Q50 16 24 28 Z" fill="#c62839"/>
+<path d="M22 30 Q50 14 78 30" stroke="#fff" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="86" cy="36" r="7" fill="#fff"/>
+</svg></button>
+<div id="pglobo" role="status" hidden></div>
+<script>
+(function(){
+var p=document.getElementById("pingu"),g=document.getElementById("pglobo");
+var F=["¡Tú puedes con el B2! 🎄","Un poquito hoy es un gran regalo para tu examen 🎁","Equivocarte también es aprender ✨","¡Jo, jo, jo! Hora de practicar inglés 🎅","Keep going! Lo estás haciendo genial ⭐","Paso a paso se llega lejos 🐧","You can do it! Creo en ti ❤️","Feliz Navidad… y a por esa nota C o más 🎄"];
+var x=10,dir=1,i=0,quieto=0,on=false,t;
+function habla(){x=Math.max(0,Math.min(x,innerWidth-90));g.textContent=F[i++%F.length];g.style.left=Math.max(6,Math.min(x-60,innerWidth-216))+"px";g.hidden=false;p.classList.add("habla");p.classList.remove("anda");quieto=Date.now()+4000;clearTimeout(t);t=setTimeout(function(){g.hidden=true;p.classList.remove("habla")},4000)}
+p.onclick=habla;
+var calma=matchMedia("(prefers-reduced-motion: reduce)").matches,ult=Date.now();
+setInterval(function(){
+var h=document.querySelector(".hoy"),ver=!!(h&&h.getClientRects().length);
+if(ver!==on){on=ver;p.hidden=!ver;g.hidden=true;document.body.classList.toggle("conpingu",ver);if(ver){ult=Date.now();habla()}}
+if(!on)return;
+if(Date.now()-ult>9000){ult=Date.now();habla()}
+if(calma||Date.now()<quieto)return;
+var max=Math.max(10,innerWidth-(innerWidth>600?300:96));
+x+=dir*2;if(x>=max){x=max;dir=-1}if(x<=10){x=10;dir=1}
+p.classList.add("anda");p.style.transform="translateX("+x+"px)";
+},50);
+})();
+</script>
 </body>
 </html>
