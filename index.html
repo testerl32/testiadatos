@@ -2088,8 +2088,14 @@ body.conperro{padding-bottom:150px!important}
  }
  d.onclick=habla;
  addEventListener("resize",function(){if(on)place()});
+ var examen=false;
+ document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("button");if(t&&!t.matches("[data-t]")&&/examen|simulacro|marat[oó]n|prueba r[aá]pida/i.test(t.textContent))examen=true},true);
  setInterval(function(){
-  var h=document.querySelector(".hoy"),ver=!!(h&&h.getClientRects().length);
+  var nav=document.querySelector(".tabs"),hayMenu=!!(nav&&nav.getClientRects().length),tab=typeof TAB!=="undefined"?TAB:"ini";
+  if(hayMenu)examen=tab==="exa";
+  var pw=document.querySelector('input[type="password"]');
+  var ver=!examen&&!(pw&&pw.getClientRects().length)&&!document.getElementById("tm");
+  window.verMascotas=ver;
   if(ver!==on){
    on=ver;d.hidden=!ver;b.hidden=true;d.classList.remove("habla");
    document.body.classList.toggle("conperro",ver);
@@ -2097,6 +2103,52 @@ body.conperro{padding-bottom:150px!important}
    if(ver){place();ult=Date.now();tmo=setTimeout(function(){if(on)habla()},1200)}
   }
   if(!on)return;
+  place();
+  if(Date.now()-ult>14000)habla();
+ },400);
+})();
+</script>
+<style>
+#pollo{position:fixed;z-index:40;width:104px;padding:0;border:0;background:none;cursor:pointer;animation:poPaseo 6s ease-in-out infinite}
+#pollo svg{display:block;width:100%;animation:poSalto 1.2s ease-in-out infinite}
+#pollo[hidden],#pobub[hidden]{display:none}
+#pobub{position:fixed;z-index:41;max-width:min(220px,calc(100vw - 20px));box-sizing:border-box;background:var(--card,#fff);color:var(--ink,#1d1145);border:2px solid #f0a500;border-radius:16px;padding:10px 13px;font-weight:700;font-size:14px;text-align:center;pointer-events:none}
+@keyframes poPaseo{50%{transform:translateX(var(--paso,30px))}}
+@keyframes poSalto{50%{transform:translateY(-8px)}}
+@media (max-width:899px){#pollo{width:74px;--paso:-20px}}
+</style>
+<button type="button" id="pollo" aria-label="Pollito motivador: toca para otra frase" hidden><svg viewBox="0 0 200 190" aria-hidden="true"><g stroke="#4a2c1d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path d="M75 163v18h-13M125 163v18h13" fill="none"/>
+<circle cx="100" cy="100" r="68" fill="#ffe27a"/>
+<path d="M43 60Q50 4 100 4T157 60L138 48 120 64 100 46 80 64 62 48Z" fill="#fff"/>
+<circle cx="76" cy="84" r="7" fill="#4a2c1d"/><circle cx="124" cy="84" r="7" fill="#4a2c1d"/>
+<path d="M86 96h28l-14 14z" fill="#ff9a3c"/>
+<rect x="30" y="118" width="140" height="42" rx="8" fill="#fff"/>
+<text x="100" y="136" text-anchor="middle" font-size="16" font-weight="800" fill="#4a2c1d" stroke="none">¡Vamos,</text><text x="100" y="153" text-anchor="middle" font-size="16" font-weight="800" fill="#4a2c1d" stroke="none">tú puedes!</text>
+<circle cx="30" cy="140" r="11" fill="#ffd04d"/><circle cx="170" cy="140" r="11" fill="#ffd04d"/></g></svg></button>
+<div id="pobub" role="status" hidden></div>
+<script>
+(function(){
+ var d=document.getElementById("pollo"),b=document.getElementById("pobub"),F=['¡Vamos, tú puedes! Yo confío en ti', 'Eres la mejor, nadie se compara contigo', 'Tienes un inglés increíble, pronto conseguirás lo que quieres', 'Nunca había visto a alguien tan buena en inglés', 'Eres demasiado inteligente, tú puedes lograrlo', 'Si tuvieras una puntuación no sería un 10, sería infinito', 'Vamos, concéntrate, tú puedes lograrlo', 'Demuestra que tu esfuerzo vale la pena', 'Consigue esa nota que tanto quieres', 'Demuestra que sí puedes lograrlo', 'Eres increíble, deberías estar en Harvard', 'Vamos, todos confiamos en ti'],i=-1,ult=Date.now()-9000,tm;
+ function place(){
+  var m=document.querySelector("main"),r=m?m.getBoundingClientRect():{left:0},movil=innerWidth<900,
+      nav=document.querySelector(".tabs"),ab=document.getElementById("tutb"),y=4,x;
+  if(movil){
+   x=innerWidth-d.offsetWidth-8;
+   if(nav&&getComputedStyle(nav).position==="fixed")y=nav.offsetHeight+4;
+   if(ab&&!ab.hidden&&ab.offsetHeight)y=Math.max(y,innerHeight-ab.getBoundingClientRect().top+6);
+  }else x=Math.max(8,r.left);
+  d.style.left=x+"px";d.style.bottom=y+"px";
+  b.style.left=Math.max(6,Math.min(x,innerWidth-b.offsetWidth-6))+"px";b.style.bottom=(y+d.offsetHeight+8)+"px";
+ }
+ function habla(){
+  i=(i+1)%F.length;b.textContent=F[i];b.hidden=false;place();ult=Date.now();
+  clearTimeout(tm);tm=setTimeout(function(){b.hidden=true},5500);
+ }
+ d.onclick=habla;
+ setInterval(function(){
+  var ver=!!window.verMascotas;d.hidden=!ver;
+  if(!ver){b.hidden=true;return}
   place();
   if(Date.now()-ult>14000)habla();
  },400);
